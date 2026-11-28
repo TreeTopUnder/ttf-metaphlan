@@ -20,7 +20,7 @@ def helpMessage() {
           --metadata          Sample metadata TSV (first column ID or sample)
           --metaphlan_db      MetaPhlAn 4 DB dir or .tar/.tar.gz (default: s3://codonyat/refdb/public/metaphlan4/mpa_vJun23_CHOCOPhlAnSGB_202403)
           --host_index        Host Bowtie2 index dir or .tar/.tar.gz (default: s3://codonyat/refdb/public/host/GRCh38_noalt_as)
-          --skip_host_removal Skip host read removal (default: false)
+          --skip_host_removal Skip host read removal (default: true; set false to enable Bowtie2 host removal)
           --analysis_type     rel_ab_w_read_stats | rel_ab
           --add_viruses       Include viral clades (default: false)
           --unclassified_estimation  Estimate unclassified fraction (default: true)
@@ -107,7 +107,7 @@ workflow {
     if (!params.metaphlan_db) {
         error "Missing required parameter --metaphlan_db"
     }
-    if (!params.skip_host_removal && !params.host_index) {
+    if (!RefPaths.truthyParam(params.skip_host_removal) && !params.host_index) {
         error "Missing required parameter --host_index (required unless --skip_host_removal)"
     }
     if (!(params.analysis_type in ['rel_ab_w_read_stats', 'rel_ab'])) {
@@ -128,9 +128,10 @@ workflow {
     ch_metaphlan_db_archive = isArchive(params.metaphlan_db) ? Channel.of([[id: 'metaphlan_db'], metaphlan_db_file]) : Channel.empty()
     ch_metaphlan_db_dir     = isArchive(params.metaphlan_db) ? Channel.empty() : Channel.value(metaphlan_db_file)
 
-    def host_index_file = params.host_index ? asRefFile(params.host_index) : null
-    ch_host_index_archive = (!params.skip_host_removal && host_index_file && isArchive(params.host_index)) ? Channel.of([[id: 'host_index'], host_index_file]) : Channel.empty()
-    ch_host_index_dir     = (!params.skip_host_removal && host_index_file && !isArchive(params.host_index)) ? Channel.value([[id: 'host_index'], host_index_file]) : Channel.empty()
+    def run_host_removal = !RefPaths.truthyParam(params.skip_host_removal)
+    def host_index_file = (run_host_removal && params.host_index) ? asRefFile(params.host_index) : null
+    ch_host_index_archive = (run_host_removal && host_index_file && isArchive(params.host_index)) ? Channel.of([[id: 'host_index'], host_index_file]) : Channel.empty()
+    ch_host_index_dir     = (run_host_removal && host_index_file && !isArchive(params.host_index)) ? Channel.value([[id: 'host_index'], host_index_file]) : Channel.empty()
 
     TTF_METAPHLAN(
         ch_input,

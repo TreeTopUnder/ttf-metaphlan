@@ -306,7 +306,7 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(props["strainphlan_phylophlan_mode"]["enum"], ["fast", "accurate"])
         self.assertEqual(props["strainphlan_phylophlan_mode"]["default"], "fast")
         self.assertEqual(props["min_read_len"]["default"], 70)
-        self.assertFalse(props["skip_host_removal"]["default"])
+        self.assertTrue(props["skip_host_removal"]["default"])
         self.assertTrue(props["unclassified_estimation"]["default"])
         self.assertEqual(
             props["metaphlan_db"]["default"],

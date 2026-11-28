@@ -26,4 +26,9 @@ class RefPaths {
         def base = basename(path).toLowerCase()
         return base.endsWith('.tar.gz') || base.endsWith('.tgz') || base.endsWith('.tar')
     }
+
+    /** Coerce Nextflow CLI params (often strings) to boolean for Groovy conditionals. */
+    static boolean truthyParam(Object value) {
+        return value instanceof Boolean ? (Boolean) value : value.toString().toBoolean()
+    }
 }

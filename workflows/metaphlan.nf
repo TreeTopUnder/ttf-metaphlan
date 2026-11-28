@@ -52,7 +52,7 @@ workflow TTF_METAPHLAN {
         ch_metaphlan_db = ch_metaphlan_db_dir
     }
 
-    if (!params.skip_host_removal) {
+    if (!RefPaths.truthyParam(params.skip_host_removal)) {
         if (isArchivePath(params.host_index)) {
             UNTAR_HOST_INDEX(ch_host_index_archive)
             ch_host_index = UNTAR_HOST_INDEX.out.untar
