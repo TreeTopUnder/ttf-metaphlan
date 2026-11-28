@@ -44,7 +44,7 @@
             "title": "Reference databases",
             "type": "object",
             "fa_icon": "fas fa-database",
-            "description": "MetaPhlAn 4 and host-removal Bowtie2 indexes. Defaults are unpacked S3 prefixes mirrored at refdb.treetopunder.com.",
+            "description": "MetaPhlAn 4 index and optional host-removal Bowtie2 index. Host removal is off by default; the host index is used only when --skip_host_removal is false.",
             "properties": {
                 "metaphlan_db": {
                     "type": "string",
@@ -58,14 +58,15 @@
                     "type": "string",
                     "format": "path",
                     "default": "s3://codonyat/refdb/public/host/GRCh38_noalt_as",
-                    "description": "Host Bowtie2 index directory or .tar/.tar.gz archive. Default is the unpacked GRCh38_noalt_as prefix (*.bt2). HTTPS mirror: https://refdb.treetopunder.com/host/GRCh38_noalt_as/. Required unless --skip_host_removal.",
+                    "description": "Host Bowtie2 index directory or .tar/.tar.gz archive. Default is the unpacked GRCh38_noalt_as prefix (*.bt2). HTTPS mirror: https://refdb.treetopunder.com/host/GRCh38_noalt_as/. Required only when host removal is enabled (--skip_host_removal false).",
                     "help_text": "Pass an unpacked directory of *.bt2/*.bt2l files (local or s3://, trailing slash optional) or a tar/tar.gz archive unpacked with nf-core/untar. Host-aligned BAM/reads are never published.",
                     "fa_icon": "fas fa-user-slash"
                 },
                 "skip_host_removal": {
                     "type": "boolean",
-                    "default": false,
-                    "description": "Skip Bowtie2 host-read removal and send trimmed reads directly to MetaPhlAn.",
+                    "default": true,
+                    "description": "When true (default), skip Bowtie2 host-read removal and send trimmed fastp reads directly to MetaPhlAn. Set to false to align against --host_index and profile only unmapped reads.",
+                    "help_text": "Host removal is off by default so runs do not require a host Bowtie2 index. Pass --skip_host_removal false and --host_index to enable GRCh38 read depletion before MetaPhlAn.",
                     "fa_icon": "fas fa-forward"
                 }
             }

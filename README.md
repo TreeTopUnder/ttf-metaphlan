@@ -4,7 +4,7 @@ Shotgun Taxonomic Profiling (MetaPhlAn 4) — a lean Nextflow DSL2 pipeline for 
 
 **Research use only. Not for clinical or diagnostic use.**
 
-Version `0.1.0` profiles Illumina shotgun metagenomes with MetaPhlAn 4: fastp QC/trimming, optional Bowtie2 host removal, MetaPhlAn 4 taxonomic profiling, merged/tidy tables, optional phyloseq RDS and Krona plots, MultiQC, and optional StrainPhlAn 4 strain-level trees (`--run_strainphlan`, off by default).
+Version `0.1.1` profiles Illumina shotgun metagenomes with MetaPhlAn 4: fastp QC/trimming, optional Bowtie2 host removal (off by default via `--skip_host_removal true`), MetaPhlAn 4 taxonomic profiling, merged/tidy tables, optional phyloseq RDS and Krona plots, MultiQC, and optional StrainPhlAn 4 strain-level trees (`--run_strainphlan`, off by default).
 
 ## Inputs
 
@@ -36,8 +36,8 @@ SAMPLE_SE	treatment	1
 | `--outdir` | required | Output directory (local or `s3://`) |
 | `--metadata` | `null` | Optional sample metadata TSV |
 | `--metaphlan_db` | `s3://codonyat/refdb/public/metaphlan4/mpa_vJun23_CHOCOPhlAnSGB_202403` | Unpacked MetaPhlAn 4 CHOCOPhlAnSGB directory (or `.tar`/`.tar.gz`). HTTPS: `https://refdb.treetopunder.com/metaphlan4/mpa_vJun23_CHOCOPhlAnSGB_202403/` |
-| `--host_index` | `s3://codonyat/refdb/public/host/GRCh38_noalt_as` | Unpacked GRCh38_noalt_as Bowtie2 directory (or `.tar`/`.tar.gz`). Required unless `--skip_host_removal`. HTTPS: `https://refdb.treetopunder.com/host/GRCh38_noalt_as/` |
-| `--skip_host_removal` | `false` | Skip Bowtie2 host removal |
+| `--host_index` | `s3://codonyat/refdb/public/host/GRCh38_noalt_as` | Unpacked GRCh38_noalt_as Bowtie2 directory (or `.tar`/`.tar.gz`). Required only when host removal is enabled (`--skip_host_removal false`). HTTPS: `https://refdb.treetopunder.com/host/GRCh38_noalt_as/` |
+| `--skip_host_removal` | `true` | When true (default), trimmed reads go straight to MetaPhlAn. Set to `false` to run Bowtie2 host removal against `--host_index` first |
 | `--analysis_type` | `rel_ab_w_read_stats` | MetaPhlAn `-t` (`rel_ab_w_read_stats` or `rel_ab`) |
 | `--add_viruses` | `false` | Pass `--add_viruses` |
 | `--unclassified_estimation` | `true` | Pass `--unclassified_estimation` |
@@ -58,8 +58,8 @@ Host indexes and MetaPhlAn databases may be an unpacked directory (local or `s3:
 outdir/
   qc/fastp/*.fastp.json
   qc/fastp/*.fastp.html
-  host_removal/*.bowtie2.log
-  host_removal/host_removal_summary.tsv
+  host_removal/*.bowtie2.log              # when --skip_host_removal false
+  host_removal/host_removal_summary.tsv   # when --skip_host_removal false
   metaphlan/*.profile.txt
   metaphlan/*.biom
   metaphlan/merged_abundance_table.tsv
@@ -105,7 +105,7 @@ nextflow run . \
   -profile docker
 ```
 
-The S3 defaults above are used unless you pass `--metaphlan_db` / `--host_index`.
+The S3 defaults above are used unless you override them. `--host_index` is staged only when you enable host removal (`--skip_host_removal false`).
 
 AWS Batch (TreeTopFlow controllers pass the worker config with `-c`; do not require `--aws_queue`):
 
@@ -123,8 +123,8 @@ Optional CLI overrides (`--aws_queue`, `--aws_region`, `--aws_cli_path`) are app
 Stub-run (DAG compile, no containers required):
 
 ```bash
-nextflow run . -profile test -stub-run --outdir results_host
-nextflow run . -profile test -stub-run --skip_host_removal true --outdir results_nohost
+nextflow run . -profile test -stub-run --outdir results_nohost
+nextflow run . -profile test -stub-run --skip_host_removal false --outdir results_host
 nextflow run . -profile test -stub-run --run_strainphlan true --strainphlan_min_samples 2 --outdir results_strain_auto
 nextflow run . -profile test -stub-run --run_strainphlan true --strainphlan_clades t__SGB1877 --outdir results_strain_explicit
 ```

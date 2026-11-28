@@ -28,10 +28,10 @@ jobs:
       - uses: nf-core/setup-nextflow@v2
         with:
           version: "24.10.4"
-      - name: Stub-run with host removal
-        run: nextflow run . -profile test -stub-run --outdir results_host
-      - name: Stub-run skipping host removal
-        run: nextflow run . -profile test -stub-run --skip_host_removal true --outdir results_nohost
+      - name: Stub-run default (host removal off)
+        run: nextflow run . -profile test -stub-run --outdir results_nohost
+      - name: Stub-run with host removal enabled
+        run: nextflow run . -profile test -stub-run --skip_host_removal false --outdir results_host
       - name: Stub-run StrainPhlAn auto clade selection
         run: nextflow run . -profile test -stub-run --run_strainphlan true --strainphlan_min_samples 2 --outdir results_strain_auto
       - name: Stub-run StrainPhlAn explicit clade
