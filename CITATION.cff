@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this pipeline, please cite it and the core tools listed in the README."
+type: software
+title: ttf-metaphlan
+abstract: "Lean Nextflow pipeline for shotgun metagenomic taxonomic profiling with MetaPhlAn 4. Research use only. Not for clinical or diagnostic use."
+authors:
+  - name: "TreeTopUnder"
+    website: "https://treetopunder.com"
+repository-code: "https://github.com/TreeTopUnder/ttf-metaphlan"
+url: "https://treetopunder.com"
+license: MIT
+version: "0.1.1"
+date-released: "2026-11-28"
+keywords:
+  - MetaPhlAn
+  - metagenomics
+  - Nextflow
+  - taxonomic profiling
+  - TreeTopFlow
+  - TreeTopUnder
+references:
+  - type: article
+    title: "Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4"
+    authors:
+      - family-names: Blanco-Míguez
+        given-names: Aitor
+    year: 2023
+    journal: "Nature Biotechnology"
+    doi: "10.1038/s41587-023-01688-w"
